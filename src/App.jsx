@@ -119,12 +119,40 @@ const pairRules = [
   { pairs: ["69", "96"], category: "Benefic", effects: "Good management skills, good planner, opposite sex involvement" },
 ];
 
+const reduceToSingleDigit = (value) => {
+  let sum = String(value)
+    .split("")
+    .reduce((total, digit) => total + Number(digit), 0);
+
+  while (sum > 9) {
+    sum = String(sum)
+      .split("")
+      .reduce((total, digit) => total + Number(digit), 0);
+  }
+
+  return sum;
+};
+
 const generateLoShuGrid = (dob) => {
-  const digits = dob.replace(/\D/g, "");
+  const [dayPart, monthPart, yearPart] = dob.split("-");
+  const day = Number(dayPart);
   const counts = { 1: "", 2: "", 3: "", 4: "", 5: "", 6: "", 7: "", 8: "", 9: "" };
-  for (const digit of digits) {
+
+  // Raw date-of-birth digits are placed first; zeros are ignored.
+  for (const digit of `${dayPart}${monthPart}${yearPart}`) {
     if (digit !== "0") counts[digit] += digit;
   }
+
+  // Bhagyank (life-path/destiny number) is always added to the grid.
+  const bhagyank = reduceToSingleDigit(`${dayPart}${monthPart}${yearPart}`);
+  counts[bhagyank] += String(bhagyank);
+
+  // Moolank (birth/day number) is added only for two-digit days that do not end in zero.
+  const moolank = reduceToSingleDigit(dayPart);
+  if (day >= 10 && day % 10 !== 0) {
+    counts[moolank] += String(moolank);
+  }
+
   return [
     [counts["4"], counts["9"], counts["2"]],
     [counts["3"], counts["5"], counts["7"]],
